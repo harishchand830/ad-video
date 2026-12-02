@@ -12,7 +12,10 @@ pipeline (`reference_frames` → `bg_masters` → `clippedVersions` → `joborde
 actually produce. Not a script generator — the product is the evidence layer, the
 producibility gate and the learning loop.
 
-Full design: `docs/architecture.md`. Build order and working agreement: `BOOTSTRAP.md`.
+Full design: `docs/architecture.md` — sections A–E are the Miro board, mirrored; §F is how
+it maps onto `src/`. **§B is the single source of truth for the schema**;
+`docs/data-model.md` holds the conventions and the open questions, not a second copy of
+the tables. Build order and working agreement: `BOOTSTRAP.md`.
 
 ## Session protocol
 
@@ -117,8 +120,10 @@ to an empty string and never falls back silently.
 
 - **Phase**: F0 complete — scaffolding, docs, config, secrets, logging, health endpoint,
   structural tests. No feature logic.
-- **Next**: F1 — domain model, Spanner DDL, tenant-scoped repositories. Blocked on Spanner
-  instance/database IDs, read access to the existing tables and table-creation permission.
+- **Next**: F1 — domain model, Spanner DDL and tenant-scoped repositories, against the
+  table and column names in `docs/architecture.md` §B. Blocked on Spanner instance and
+  database IDs, read access to confirm the §B4 columns against the live schema, and
+  table-creation permission.
 - **Open decisions**: India competitor-ad sourcing (free official APIs do not cover
   India); production credential path confirmation; the two named creative reviewers for
   the eval loop. See `BOOTSTRAP.md` §10 and the last `progress.md` entry.

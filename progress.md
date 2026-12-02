@@ -1,6 +1,40 @@
-# Progress
+# Progress log
 
 Append-only. Never edit or delete an earlier entry. Newest at the bottom.
+One entry per working session or per merged feature.
+
+Template:
+
+```
+## YYYY-MM-DD HH:MM IST — F<n> <short title>
+
+**Did**
+- ...
+
+**Decisions**
+- ... (link an ADR if a future engineer would otherwise have to guess)
+
+**Blocked / asked for**
+- ... (who was asked, when)
+
+**Tests**
+- N new tests. `make test` <green|red>. Coverage on <module> X%.
+
+**Next**
+- ...
+```
+
+---
+
+## 2026-12-02 — F0 not started
+
+Repo not yet scaffolded. Brief is in `BOOTSTRAP.md`, architecture in `docs/architecture.md`,
+operating contract in `CLAUDE.md`. First task is Phase 0 and nothing else.
+
+**Blocked / asked for**
+- GCP service-account JSON for local dev, and confirmation of the production credential path.
+- Spanner instance/database IDs and read access to the existing tables.
+- Confirmation of which GCP services are enabled.
 
 ---
 
@@ -78,3 +112,60 @@ Append-only. Never edit or delete an earlier entry. Newest at the bottom.
 **Next**
 - F1 — domain model, Spanner DDL and tenant-scoped repositories. Plan first, as
   `docs/plans/F1-domain-and-data-model.md`. Blocked on the Spanner access above.
+
+---
+
+## 2026-12-02 18:05 IST — F0 correction: recovered docs/architecture.md
+
+**Did**
+- Restored `docs/architecture.md` from commit `8951dc0` and re-applied only an additive
+  section F (implementation layout). **I had overwritten it.** The seed commit landed at
+  17:20, while this session was already writing scaffolding files, so the board mirror
+  appeared on disk after I had read an empty directory and I wrote my own reconstruction
+  over it. The real file — 800 lines, with verified API field lists, the real table and
+  column names, and the §E field mapping into `reference_frames` / `bg_masters` /
+  `clippedVersions` — is the source of truth and is back.
+- Rewrote `docs/data-model.md` to defer to `architecture.md` §B instead of competing with
+  it. My version had invented table names (`brands`, `products`, `concepts`) that
+  contradict the board's (`storyline_campaigns`, `story_concepts`, `ext_ad_creatives`,
+  `ext_creative_analysis`, …). It now holds only the conventions, the invariants the
+  schema owns, and what is still blocked.
+- Rewrote `docs/external-apis.md` around what the board already records — YouTube's
+  100 calls/day `search.list` cap, the 30-day expiry on the BigQuery trends partitions,
+  Meta's EU/UK-only commercial coverage, the TikTok and IG constraints — each marked
+  **from the board, undated**, which is traceable but not yet verified. Vertex model IDs
+  stay unset.
+- `docs/agents.md`: the audience/creator lane budgets now name the real bottleneck (the
+  `search.list` cap), not a guess.
+- `docs/CLAUDE.md` and `docs/progress.md` are now one-line pointers to the root
+  `CLAUDE.md` and this file, which are the paths `BOOTSTRAP.md` §3 specifies. Their
+  content is preserved: the root `CLAUDE.md` is a superset of the seed, and the seed
+  progress entry is the first entry above.
+
+**Corrections to the entry above**
+- "Miro board: `docs/architecture.md` is reconstructed from the brief" — **wrong**, and
+  the cause was my overwrite. There is no outstanding board gap.
+- "F12 cannot start without the mapping" — **wrong**. §E has the mapping, column by
+  column.
+- The Spanner blocker is narrower than stated: §B4 gives the existing tables' columns, so
+  F1 needs *access* to confirm them against the live schema, not a description of them.
+
+**Decisions**
+- `architecture.md` §B is the single source of truth for the schema. `data-model.md` does
+  not restate it; a second copy of a schema is a second thing to drift.
+
+**Blocked / asked for**
+- Unchanged from the entry above, minus the board: Spanner IDs and read access,
+  table-creation permission and which database, production credential path confirmation,
+  GCP service enablement, Meta Ad Library access (~2 week lead time), two named creative
+  reviewers, India sourcing.
+- **New:** nothing in this repo is a working tree you should edit while a session is
+  running. If you commit or change files mid-session, tell me — the only reason this was
+  caught is that `git log` showed a commit I had not made.
+
+**Tests**
+- Docs only. `make lint` clean, `make test` green at 31 tests, unchanged.
+
+**Next**
+- F1 — domain model, Spanner DDL and tenant-scoped repositories, against the real table
+  names in §B. Plan first, as `docs/plans/F1-domain-and-data-model.md`.

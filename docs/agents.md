@@ -74,9 +74,11 @@ refuses anything else. **The agent never gets a general-purpose HTTP tool.**
 | trend | `bq.google_trends` | 3 queries |
 | context | `weather.forecast`, `calendar.lookup` | 2 calls |
 
-These budgets are provisional until the quota rows in `docs/external-apis.md` are
-verified — the YouTube per-endpoint unit cost in particular decides whether 15 calls is
-cheap or reckless.
+These budgets are provisional until the quota rows in `docs/external-apis.md` carry a
+date. The binding constraint recorded on the board is not the YouTube unit budget
+(10,000/day) but the **100 calls/day cap on `search.list`**: the audience and creator lanes
+must reach their evidence through `commentThreads.list` and `videos.list`, which cost one
+unit and are not capped that way, and treat a search call as scarce.
 
 Every gateway call logs: lane, tool, params hash, latency, cost, cache hit/miss,
 campaign id. The budget is enforced in the gateway, not by the caller's good manners.
