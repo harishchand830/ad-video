@@ -1,0 +1,83 @@
+[project]
+name = "storyline"
+version = "0.1.0"
+description = "Ad Storyline Engine — evidence-backed, producible ad-video storylines."
+requires-python = ">=3.12"
+
+# Every dependency here has a reason. Add nothing without one.
+dependencies = [
+  "fastapi==0.165.0",                     # API layer
+  "uvicorn[standard]==0.55.0",            # ASGI server for `make run`
+  "pydantic==2.14.4",                     # domain models + structured-output schemas
+  "pydantic-settings==2.16.3",            # the single env reader in config.py
+  "google-auth==2.63.1",                  # ADC (Path A) and keyfile (Path B) credentials
+  "google-cloud-secret-manager==2.32.0",  # secrets.py, the only Secret Manager caller
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff==0.17.6",            # format + lint
+  "mypy==2.4.1",             # --strict on src/
+  "pytest==9.2.0",           # unit / contract / integration suites
+  "pytest-asyncio==1.5.0",   # async lanes and handlers (F8+) and async API tests
+  "httpx==0.29.0",           # fastapi TestClient transport (tests only, never egress)
+  "pre-commit==4.7.0",       # hook runner
+  "detect-secrets==1.5.0",   # pre-commit secret scan (N6)
+]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "eval"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",   # pycodestyle / pyflakes
+  "I",             # import order
+  "UP",            # pyupgrade
+  "B",             # bugbear
+  "ANN",           # missing annotations
+  "T20",           # no print() in src
+  "TID",           # banned / relative imports
+  "RUF",
+]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+"eval/**" = ["T20"]
+
+# N8: only research/gateway.py may make a third-party network call.
+# Enforced here as a lint rule, and by tests/unit/test_egress_boundary.py.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"requests".msg = "N8: external egress goes through research/gateway.py only."
+"httpx".msg = "N8: external egress goes through research/gateway.py only."
+"urllib.request".msg = "N8: external egress goes through research/gateway.py only."
+"aiohttp".msg = "N8: external egress goes through research/gateway.py only."
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+mypy_path = "src"
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["google.*", "google.cloud.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+markers = [
+  "integration: requires the Spanner emulator",
+  "contract: parses a recorded fixture, never a live third party",
+]

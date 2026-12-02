@@ -1,0 +1,31 @@
+# Secrets and credentials — N6. Nothing here is ever committed.
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+*-key.json
+*.pem
+*.p12
+.secrets.baseline.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
