@@ -29,9 +29,11 @@ class SecretManagerBackend:
     """Reads the `latest` version of a secret using Application Default Credentials."""
 
     def access(self, project_id: str, name: str) -> str:
-        from google.cloud import secretmanager
+        # The versioned package, not the `google.cloud.secretmanager` alias: the alias is
+        # an untyped namespace attribute and does not type-check under --strict.
+        from google.cloud import secretmanager_v1
 
-        client = secretmanager.SecretManagerServiceClient()
+        client = secretmanager_v1.SecretManagerServiceClient()
         path = f"projects/{project_id}/secrets/{name}/versions/latest"
         response = client.access_secret_version(request={"name": path})
         payload: bytes = response.payload.data

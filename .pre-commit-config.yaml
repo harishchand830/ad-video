@@ -13,8 +13,10 @@ repos:
       - id: mypy
         args: [--strict]
         files: ^src/
+        # Kept in step with pyproject so the hook checks what `make lint` checks.
         additional_dependencies:
           - fastapi==0.165.0
+          - google-cloud-secret-manager==2.32.0
           - pydantic==2.14.4
           - pydantic-settings==2.16.3
 
